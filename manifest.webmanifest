@@ -1,0 +1,16 @@
+{
+  "name": "Last Nut Standing",
+  "short_name": "Last Nut",
+  "description": "Woodland critters fight to be the last one standing while the frost closes in.",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "background_color": "#84b548",
+  "theme_color": "#84b548",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

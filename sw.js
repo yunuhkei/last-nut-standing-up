@@ -1,0 +1,17 @@
+// Newest version first; the saved copy is only used when there is no connection.
+const CACHE = 'last-nut';
+const FILES = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
+self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES))); });
+self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
+self.addEventListener('fetch', e => {
+  const u = new URL(e.request.url);
+  if (e.request.method !== 'GET' || u.origin !== location.origin) return;
+  e.respondWith((async () => {
+    const c = await caches.open(CACHE);
+    try {
+      const r = await fetch(e.request.url, { cache: 'no-store' });
+      if (r.ok) await c.put(e.request.url, r.clone());
+      return r;
+    } catch { return (await c.match(e.request.url, { ignoreSearch: true })) || (await c.match('./')) || Response.error(); }
+  })());
+});
