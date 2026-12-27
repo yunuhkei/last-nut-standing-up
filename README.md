@@ -2,6 +2,7 @@
 
 Phone games, live at https://yunuhkei.github.io/last-nut-standing-up/. Every push to `main` goes live by itself.
 
+- `lodestar/`: a block-building survival game across three planets. `world.js` holds blocks, textures, planets, light and meshes, `gl.js` draws it, `index.html` is the game.
 - `leapjack/`: a 3D stunt game. `engine.js` is the small WebGL2 engine, `index.html` is the game, with the settings to tweak at the top of its script.
 - `stompy/`: a tiny dino eats a city.
 - `last-nut/`: a top-down battle royale.

@@ -1,6 +1,6 @@
 // Newest version first; the saved copy is only used when there is no connection.
 const CACHE = 'last-nut';
-const FILES = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './leapjack/', './leapjack/index.html', './leapjack/engine.js', './leapjack/hero.jpg', './leapjack/icon-192.png', './stompy/icon-192.png'];
+const FILES = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './lodestar/', './lodestar/index.html', './lodestar/world.js', './lodestar/gl.js', './lodestar/hero.jpg', './lodestar/icon-192.png', './leapjack/', './leapjack/index.html', './leapjack/engine.js', './leapjack/hero.jpg', './leapjack/icon-192.png', './stompy/icon-192.png'];
 self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES))); });
 self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
 self.addEventListener('fetch', e => {
