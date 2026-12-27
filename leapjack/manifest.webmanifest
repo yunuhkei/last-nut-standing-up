@@ -1,0 +1,2 @@
+{ "name": "Leapjack", "short_name": "Leapjack", "description": "Leap from car to car while a chopper blows up everything you stand on.", "id": "./", "start_url": "./", "scope": "./", "display": "fullscreen", "background_color": "#170f26", "theme_color": "#1a1030",
+  "icons": [ { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" }, { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }, { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" } ] }

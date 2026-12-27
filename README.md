@@ -1,13 +1,9 @@
-# Last Nut Standing
+# My Arcade
 
-A one-thumb, top-down battle royale. You and 15 bot critters fight on an island while the frost closes in.
+Phone games, live at https://yunuhkei.github.io/last-nut-standing-up/. Every push to `main` goes live by itself.
 
-Play it: https://yunuhkei.github.io/last-nut-standing-up/
+- `leapjack/`: a 3D stunt game. `engine.js` is the small WebGL2 engine, `index.html` is the game, with the settings to tweak at the top of its script.
+- `stompy/`: a tiny dino eats a city.
+- `last-nut/`: a top-down battle royale.
 
-- `index.html` is the whole game. The settings worth tweaking are at the top of its script.
-- `sw.js` lets it run offline and always prefers the newest version.
-- Every push to `main` goes live by itself. Raise `VERSION` in `index.html` with each update so open copies refresh.
-
-## Stompy
-
-A second game in `stompy/`: a tiny dino eats a city. Play it at https://yunuhkei.github.io/last-nut-standing-up/stompy/. It has its own `VERSION` in `stompy/index.html`.
+Each game has its own `VERSION`. Raise it with every update so open copies refresh. `sw.js` makes the games work offline and always prefers the newest files.
