@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Stompy</title>
+<meta name="description" content="Tiny dino, big appetite. Eat the city, breathe fire, beat the robot.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#2b1747">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Stompy">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=Nunito:wght@800;900&display=swap">
+<style>
+:root{color-scheme:light;--ink:#2b1747;--sun:#ffd02e;--red:#ff3d5a;--paper:#fff6e3}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none}
+body{background:#2b1747;color:var(--ink);font:800 16px/1.35 Nunito,system-ui,sans-serif;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#c{position:fixed;inset:0;width:100%;height:100%;touch-action:none}
+button{font:inherit;color:inherit;border:0;padding:0;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:4px solid #fff;outline-offset:2px}
+h1,h2,.f{font-family:"Bowlby One",Impact,sans-serif;font-weight:400;line-height:1}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+#hud{position:fixed;inset:0;pointer-events:none}#hud>*{position:absolute}
+#grow{top:12px;left:12px;right:12px;height:38px;background:var(--ink);border-radius:19px;padding:5px;color:#fff}
+#gb{height:100%;border-radius:14px;background:var(--red);min-width:28px}
+#gt{position:absolute;inset:0;display:grid;place-items:center;font-size:15px}
+#life{top:56px;left:12px;width:44vw;max-width:220px;height:18px;background:var(--ink);border-radius:9px;padding:4px}
+#lb{height:100%;border-radius:5px;background:#3ddc84}
+#info{top:55px;right:14px;font-size:17px;color:#fff;text-shadow:0 2px 0 var(--ink),0 0 5px var(--ink)}
+#boss{left:12px;right:12px;top:86px;height:30px;background:var(--ink);border-radius:10px;padding:5px;color:#fff}
+#bb{height:100%;background:#ff8a1f;border-radius:6px}#bt{position:absolute;inset:0;display:grid;place-items:center;font-size:13px}
+#fire{right:18px;bottom:24px;width:100px;height:100px;border-radius:50%;background:var(--ink);color:#fff;pointer-events:auto;font-size:20px;overflow:hidden;border:6px solid var(--ink)}
+#fire i{position:absolute;left:0;right:0;bottom:0;background:#ff6a1f}#fire b{position:relative;font-weight:400}
+#fire.on{border-color:var(--sun);animation:p .45s infinite alternate}@keyframes p{to{transform:scale(1.1)}}
+.panel{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:space-between;max-width:520px;margin:auto;padding:max(26px,5vh) 16px max(16px,3vh);pointer-events:none;overflow:auto}
+h1,h2{margin:0;text-align:center;color:var(--sun);font-size:clamp(56px,18.5vw,96px);transform:rotate(-4deg);text-shadow:0 6px 0 var(--ink),4px 0 0 var(--ink),-4px 0 0 var(--ink),0 -4px 0 var(--ink)}
+h2{font-size:clamp(38px,12vw,64px)}
+.card{background:var(--paper);border-radius:24px;padding:16px;pointer-events:auto}.card p{margin:0 4px 12px}
+.go{width:100%;min-height:64px;border-radius:18px;background:var(--red);color:#fff;font-size:26px;box-shadow:inset 0 -7px 0 #bd1f3b}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.row button,.row a{min-height:44px;background:none;color:inherit;text-decoration:underline;font-size:14px;display:inline-flex;align-items:center}
+#res{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:12px;text-align:center;font-size:13px}#res b{display:block;font-size:25px;font-weight:400}
+#shop{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:12px}
+#shop button{background:var(--sun);border-radius:14px;padding:9px 6px;font-size:13px;min-height:62px;line-height:1.25}#shop button b{display:block;font-weight:400;font-size:15px}
+#shop button[disabled]{background:#e6dcc6;color:#7a6c80}
+</style>
+</head>
+<body>
+<canvas id="c" aria-label="City"></canvas>
+<div id="hud" hidden>
+  <div id="grow"><div id="gb"></div><div id="gt" class="f"></div></div>
+  <div id="life"><div id="lb"></div></div><div id="info" class="f"></div>
+  <div id="boss" hidden><div id="bb"></div><div id="bt" class="f">Mega Mech</div></div>
+  <button id="fire" class="f"><i></i><b>Fire</b></button>
+</div>
+<section class="panel" id="start">
+  <h1>Stompy</h1>
+  <div class="card">
+    <p>Drag to run. Eat anything smaller than you, get bigger, eat bigger things. Fill the fire button, then burn it all down.</p>
+    <button class="go f" id="play">Eat the city</button>
+    <div class="row"><button id="mute"></button><span id="ver" style="font-size:13px"></span><a href="../">Last Nut</a></div>
+  </div>
+</section>
+<section class="panel" id="over" hidden>
+  <h2 id="ot"></h2>
+  <div class="card">
+    <div id="res"></div><p id="msg"></p>
+    <div class="f" id="bank" style="font-size:18px;margin:0 4px 8px"></div>
+    <div id="shop"></div>
+    <button class="go f" id="again">Again</button>
+  </div>
+</section>
+<script>
+{
+const VERSION = 1;          // raise with every update; open copies refresh themselves
+// ---- Easy things to tweak ----
+const NEED = [0, 22, 130, 500, 1500, 3700, 6200];   // food needed for each size; the last one calls the robot
+const SIZE = [16, 25, 38, 56, 82, 116, 130];
+const NAMES = ['Tiny', 'Small', 'Chunky', 'Big', 'Huge', 'Colossal'];
+const NEXT = ['trees', 'cars', 'houses', 'shops', 'skyscrapers', 'the robot'];
+const FIRE_TIME = 3.2, HEALTH = 100;
+const LOOKS = [
+  { road: '#6b6480', line: '#f5e6b8', walk: '#e8dcc8', lawn: '#7ccf5f', sea: '#35b6d6', b: ['#ff7f6b', '#ffc24b', '#fff0d2', '#5cc8c2', '#f08fb2'], roof: ['#d94f45', '#8a4a7d', '#3f7fae'] },
+  { road: '#5a3d5c', line: '#ffd9a0', walk: '#f0c9a4', lawn: '#c9b24a', sea: '#d9627a', b: ['#ff9a5c', '#ffd36b', '#f7e0c4', '#c9678f', '#8f6fc0'], roof: ['#a83c4f', '#5f3a78', '#c96a3a'] },
+  { road: '#66738f', line: '#fff', walk: '#dfe9f2', lawn: '#f4fafd', sea: '#2f7fb8', b: ['#e8604f', '#4fa3d9', '#ffe08a', '#8fd6c4', '#f4a3b8'], roof: ['#fff', '#eaf4fb', '#d6e8f5'] }
+];
+const UP = {
+  food: { n: 'Big breakfast', d: 'Start with more food', max: 6 },
+  hp: { n: 'Thick skin', d: 'More health', max: 8 },
+  spd: { n: 'Zoomies', d: 'Run faster', max: 6 },
+  fire: { n: 'Spicy belly', d: 'Longer fire', max: 6 }
+};
+
+const $ = i => document.getElementById(i), cv = $('c'), g = cv.getContext('2d');
+const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
+const rnd = (a, b) => a + Math.random() * (b - a), pick = a => a[Math.random() * a.length | 0], TAU = 6.2832;
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+let save = { coins: 0, city: 1, best: 0, up: {}, mute: 0 };
+try { save = { ...save, ...JSON.parse(localStorage.getItem('stompy') || '{}') }; } catch {}
+const keep = () => { try { localStorage.setItem('stompy', JSON.stringify(save)); } catch {} };
+const lv = k => save.up[k] || 0;
+
+const N = 8, B = 420, WORLD = N * B;
+let W = 1, H = 1, S = 1, D = 1, mode = 'demo', t = 0, last = 0, me, cam = { x: 0, y: 0, s: 1.4 }, things, cars, folk, foes, shots, bombs, bits, waves, notes, decals, blocks, boss, look;
+let shake = 0, freeze = 0, stick = null, keys = {}, ac = null, noise = null, spawnT = 0, beat = 0, beatAt = 0, runT = 0;
+
+// ---------- sound ----------
+function audio() {
+  try {
+    ac = ac || new (window.AudioContext || window.webkitAudioContext)(); ac.resume();
+    if (!noise) { noise = ac.createBuffer(1, ac.sampleRate * .6, ac.sampleRate); const d = noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
+  } catch {}
+}
+const quiet = () => save.mute || !ac || mode === 'demo';
+function tone(f, to, len, type = 'square', v = .06, at = 0) {
+  if (quiet()) return; const o = ac.createOscillator(), a = ac.createGain(), s = at || ac.currentTime;
+  o.type = type; o.frequency.setValueAtTime(f, s); o.frequency.exponentialRampToValueAtTime(to, s + len); a.gain.setValueAtTime(v, s); a.gain.exponentialRampToValueAtTime(.001, s + len);
+  o.connect(a).connect(ac.destination); o.start(s); o.stop(s + len);
+}
+let crunchAt = 0;
+function crunch(f, len, v, at = 0) {
+  if (quiet() || !noise || (!at && ac.currentTime - crunchAt < .035)) return; if (!at) crunchAt = ac.currentTime;
+  const n = ac.createBufferSource(), q = ac.createBiquadFilter(), a = ac.createGain(), s = at || ac.currentTime;
+  n.buffer = noise; q.type = 'lowpass'; q.frequency.setValueAtTime(f, s); q.frequency.exponentialRampToValueAtTime(80, s + len); a.gain.setValueAtTime(v, s); a.gain.exponentialRampToValueAtTime(.001, s + len);
+  n.connect(q).connect(a).connect(ac.destination); n.start(s); n.stop(s + len);
+}
+const BASS = [55, 0, 55, 65, 0, 55, 82, 73];
+function music() {
+  if (quiet() || mode !== 'play') { beatAt = 0; return; }
+  if (beatAt < ac.currentTime) beatAt = ac.currentTime + .05;
+  while (beatAt < ac.currentTime + .12) {
+    const i = beat++ % 16, T = me.tier;
+    if (i % 4 === 0) tone(130, 40, .13, 'sine', .22, beatAt);
+    if (i % 8 === 4 && T > 1) crunch(3500, .1, .07, beatAt);
+    if (i % 2 === 0 && BASS[i / 2]) tone(BASS[i / 2] * (boss ? 1.19 : 1), BASS[i / 2], .13, 'sawtooth', .045, beatAt);
+    if (i % 2 && T > 2) crunch(9000, .03, .025, beatAt);
+    if (T > 3 && [0, 3, 6, 10, 12].includes(i)) tone([440, 523, 659, 523, 784][[0, 3, 6, 10, 12].indexOf(i)] / (beat % 64 > 32 ? 1.122 : 1), 400, .09, 'square', .014, beatAt);
+    beatAt += 60 / (118 + T * 5 + (boss ? 14 : 0)) / 4;
+  }
+}
+
+// ---------- the city ----------
+function build() {
+  look = LOOKS[(save.city - 1) % LOOKS.length];
+  things = []; cars = []; folk = []; foes = []; shots = []; bombs = []; bits = []; waves = []; notes = []; decals = []; blocks = []; boss = null; shake = freeze = runT = 0; spawnT = 6;
+  const add = (k, x, y, r, tier, xp, o) => things.push({ k, x, y, r, tier, xp, rot: rnd(0, TAU), ...o });
+  const box = (kind, x, y, w, d, h, tier, xp) => things.push({ k: 'box', kind, x, y, w, d, h, r: Math.max(w, d), tier, xp, col: pick(look.b), roof: pick(look.roof), seed: Math.random() });
+  for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) {
+    const x = i * B + B / 2, y = j * B + B / 2, c = Math.max(Math.abs(i - 3.5), Math.abs(j - 3.5)), home = i === 1 && j === 6;
+    const type = home || Math.random() < (c < 2 ? .08 : .17) ? 'park' : c < 1 ? 'tower' : c < 2 ? 'shop' : 'house';
+    blocks.push({ x, y, type });
+    const small = (n, a, b) => { for (let q = 0; q < n; q++) { const e = rnd(-138, 138), s = pick([-1, 1]) * rnd(a, b), v = Math.random() < .5; const px = x + (v ? e : s), py = y + (v ? s : e), z = Math.random(); z < .38 ? add('donut', px, py, 8, 1, 1) : z < .66 ? add('cone', px, py, 7, 1, 1) : z < .8 ? add('hydrant', px, py, 7, 1, 1.5) : z < .9 ? add('bench', px, py, 12, 2, 3) : add('bush', px, py, 13, 2, 3); } };
+    if (type === 'park') { for (let q = 0; q < 9; q++) add('tree', x + rnd(-125, 125), y + rnd(-125, 125), 13, 2, 4, { h: rnd(34, 52), top: rnd(20, 29) }); for (let q = 0; q < (home ? 26 : 12); q++) add(Math.random() < .75 ? 'donut' : 'cone', x + rnd(-130, 130), y + rnd(-130, 130), 8, 1, 1); small(6, 60, 140); if (home) for (let q = 0; q < 12; q++) { add('donut', x, y + 120 - q * 22, 8, 1, 1); add('donut', x + Math.cos(q * .524) * 90, y + Math.sin(q * .524) * 90, 8, 1, 1); } }
+    else for (const a of [-1, 1]) for (const b of [-1, 1]) {
+      const px = x + a * 72, py = y + b * 72;
+      if (type === 'house') { if (Math.random() < .9) box('house', px + rnd(-6, 6), py + rnd(-6, 6), rnd(38, 46), rnd(32, 40), rnd(28, 36), 4, 16); }
+      else if (type === 'shop') box('shop', px, py, rnd(50, 58), rnd(50, 58), rnd(62, 110), 5, 42);
+      else box('tower', px, py, rnd(50, 60), rnd(50, 60), rnd(170, 290), 6, 100);
+    }
+    if (type !== 'park') small(17, 128, 146);
+    if (type === 'house') for (let q = 0; q < 3; q++) add('tree', x + pick([-136, 0, 136]), y + rnd(-130, 130), 13, 2, 4, { h: rnd(30, 46), top: rnd(17, 24) });
+    for (let q = 0; q < 2; q++) folk.push({ x: x + pick([-1, 1]) * 144, y: y + rnd(-140, 140), vx: 0, vy: 0, col: pick(look.b), think: 0, r: 6 });
+  }
+  for (let i = 0; i < 46; i++) { const v = Math.random() < .5, d = pick([-1, 1]), n = Math.random() * (N + 1) | 0, bus = Math.random() < .14; cars.push({ v, d, lane: n * B + d * (v ? -26 : 26), p: rnd(0, WORLD), sp: rnd(60, 100), r: bus ? 26 : 17, tier: 3, xp: bus ? 12 : 7, len: bus ? 38 : 23, wid: bus ? 14 : 12, h: bus ? 22 : 13, col: bus ? '#ffd02e' : pick(look.b), x: 0, y: 0, a: 0 }); }
+  const max = HEALTH + lv('hp') * 18;
+  me = { x: 1.5 * B, y: 6.5 * B + 158, a: -1.57, vx: 0, vy: 0, xp: mode === 'demo' ? pick([30, 150, 500]) : lv('food') * 18, tier: 1, R: 16, hp: max, max, heat: 0, fireT: 0, combo: 0, comboT: 0, chomp: 0, step: 0, score: 0, hit: 0, kn: 0, eaten: 0, top: 0 };
+  me.tier = tierOf(me.xp); me.R = SIZE[me.tier - 1]; cam.x = me.x; cam.y = me.y; cam.s = zoom();
+}
+const tierOf = xp => { let k = 1; while (k < 6 && xp >= NEED[k]) k++; return k; };
+const frac = () => clamp((me.xp - NEED[me.tier - 1]) / (NEED[me.tier] - NEED[me.tier - 1]), 0, 1);
+const zoom = () => (20 + me.tier * 6.5) / SIZE[me.tier - 1] * clamp(Math.min(W, H * .62) / 390, .8, 1.6);
+
+// ---------- effects ----------
+function bit(x, y, col, n, v, size, up = 200) { for (let i = 0; i < n && bits.length < 280; i++) { const a = rnd(0, TAU), s = rnd(.2, 1) * v; bits.push({ x, y, z: rnd(0, 20), vx: Math.cos(a) * s, vy: Math.sin(a) * s, vz: rnd(.4, 1) * up, l: rnd(.5, 1), r: rnd(.5, 1) * size, col, a: rnd(0, 6) }); } }
+function puff(x, y, r, col = 'rgba(255,246,227,') { if (bits.length < 300) bits.push({ x, y, z: 4, vx: rnd(-40, 40), vy: rnd(-40, 40), vz: 30, l: .6, r, col, puff: 1 }); }
+function note(s, x, y, size = 20, col = '#fff') { if (mode === 'play') notes.push({ s, x, y, size, col, l: 1 }); if (notes.length > 14) notes.shift(); }
+let banner = null; const shout = (s, sub = '') => { if (mode === 'play') banner = { s, sub, l: 1.8 }; };
+const buzz = n => { try { if (mode === 'play') navigator.vibrate?.(n); } catch {} };
+
+// ---------- eating ----------
+function eat(o, burnt, k = 1) {   // k: share of the food you get
+  if (o.gone) return; o.gone = 1; const big = o.tier > 3, m = me;
+  m.combo++; m.comboT = 1.5; m.eaten++; m.top = Math.max(m.top, m.combo); m.chomp = 1;
+  const mult = 1 + Math.min(m.combo, 50) / 50, gain = o.xp * mult * k; m.xp += gain; m.score += Math.round(gain * 10);
+  m.hp = Math.min(m.max, m.hp + o.tier * .7);
+  if (m.fireT <= 0) m.heat = Math.min(1, m.heat + gain / (NEED[m.tier] - NEED[m.tier - 1]) * 1.5);
+  tone(240 + Math.min(m.combo, 24) * 26, 420 + Math.min(m.combo, 24) * 34, .07, 'square', .035);
+  if (o.k === 'box') {
+    crunch(o.tier > 5 ? 900 : 1600, o.tier > 5 ? .6 : .35, .3); shake = Math.min(1.4, shake + (o.tier - 3) * .28); if (!burnt) freeze = Math.max(freeze, .018 * (o.tier - 2)); buzz(18);
+    decals.push({ x: o.x, y: o.y, w: o.w, d: o.d, s: o.seed }); if (decals.length > 160) decals.shift();
+    bit(o.x, o.y, o.col, 9 + o.tier, 240, 12, 320); bit(o.x, o.y, o.roof, 6, 200, 14, 380); for (let i = 0; i < 9; i++) puff(o.x + rnd(-o.w, o.w), o.y + rnd(-o.d, o.d), rnd(22, 44));
+    note('+' + Math.round(gain * 10), o.x, o.y, 24, '#ffd02e');
+  } else { crunch(2600, .09, .13); bit(o.x, o.y, o.col || { donut: '#f58fb8', cone: '#ff7a1f', hydrant: '#ff3d5a', bench: '#b07a45', bush: '#4fa845', tree: '#4fa845' }[o.k] || '#fff', o.tier > 2 ? 9 : 4, 120 + o.tier * 30, 3 + o.tier * 2, 160); if (o.tier > 2) shake = Math.min(1, shake + .12); }
+  if ([10, 25].includes(m.combo) || m.combo % 50 === 0) note(m.combo + ' combo!', m.x, m.y - m.R * 1.6, 26 + Math.min(m.combo / 5, 14), '#ff8fb8');
+  const T = tierOf(m.xp);
+  if (T > m.tier) grow(T);
+  if (!boss && mode === 'play' && m.xp >= NEED[6]) summon();
+}
+function grow(T) {
+  me.tier = T; freeze = .14; shake = 1; waves.push({ x: me.x, y: me.y, r: me.R, max: SIZE[T - 1] * 4.5, l: 1, mine: 1 });
+  shout(NAMES[T - 1] + '!', 'Now you can eat ' + NEXT[T - 2]); buzz([30, 30, 60]); me.hp = Math.min(me.max, me.hp + 25);
+  tone(90, 260, .5, 'sawtooth', .16); tone(140, 420, .45, 'square', .06); crunch(1200, .5, .2);
+}
+function burn() {
+  if (me.heat < 1 || me.fireT > 0 || me.dead) return; me.heat = 0; me.fireT = FIRE_TIME + lv('fire') * .45; shake = .8; shout('Burn it!'); tone(70, 180, .6, 'sawtooth', .18); buzz(80);
+}
+function hurt(d, x, y) {
+  if (me.dead || me.hit > 0 || mode === 'demo') return; me.hp -= d; me.hit = .25; shake = Math.min(1.3, shake + .4); me.combo = 0; tone(200, 60, .2, 'sawtooth', .12); buzz(40); bit(x, y, '#ff3d5a', 5, 150, 6);
+  if (me.hp <= 0) { me.dead = 1; me.hp = 0; finish(false); }
+}
+function boom(x, y, r, d) { waves.push({ x, y, r: 10, max: r, l: 1 }); bit(x, y, '#ff8a1f', 8, 220, 9, 220); for (let i = 0; i < 4; i++) puff(x + rnd(-r, r) * .4, y + rnd(-r, r) * .4, r * .35); crunch(700, .35, .2); shake = Math.min(1.2, shake + .25); if (d && dist(me, { x, y }) < r + me.R * .6) hurt(d, x, y); }
+
+// ---------- army ----------
+function enlist() {
+  const heat = Math.min(5, (me.tier - 1) * .8 + runT / 45 + save.city * .4), cap = Math.floor(1 + heat * 1.35);
+  if (me.tier < 2 || foes.length >= cap) return;
+  const far = Math.max(W, H) / cam.s / 2 + 140, z = Math.random();
+  if (me.tier > 3 && z < .3) { const a = rnd(0, TAU); foes.push({ k: 'heli', x: me.x + Math.cos(a) * far, y: me.y + Math.sin(a) * far, r: 34, tier: 9, xp: 40, hp: 1, a: 0, cd: 2, side: pick([-1, 1]), h: 130 }); return; }
+  let best = null, bd = 1e9; for (let q = 0; q < 14; q++) { const i = Math.random() * (N + 1) | 0, j = Math.random() * (N + 1) | 0, d = Math.hypot(i * B - me.x, j * B - me.y); if (d > far * .9 && d < bd) { bd = d; best = { i, j }; } }
+  if (!best) return; const tank = me.tier > 2 && z < .72;
+  foes.push({ k: tank ? 'tank' : 'cop', x: best.i * B, y: best.j * B, i: best.i, j: best.j, a: 0, ta: 0, cd: rnd(1, 2), r: tank ? 27 : 18, tier: tank ? 4 : 3, xp: tank ? 24 : 10, h: tank ? 20 : 14 });
+}
+function shoot(o, a, sp, d, r, col) { shots.push({ x: o.x + Math.cos(a) * o.r, y: o.y + Math.sin(a) * o.r, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, l: 3.2, d, r, col }); }
+function drive(f, dt) {
+  const d = dist(f, me), A = Math.atan2(me.y - f.y, me.x - f.x), hard = 1 + save.city * .08; f.cd -= dt;
+  if (f.k === 'heli') {
+    const want = 230 + me.R, k = clamp((d - want) / 120, -1, 1), vx = Math.cos(A) * k * 210 - Math.sin(A) * f.side * 110, vy = Math.sin(A) * k * 210 + Math.cos(A) * f.side * 110; f.x += vx * dt; f.y += vy * dt; f.a = A;
+    if (f.cd <= 0 && d < want + 150) { for (const q of [-.16, 0, .16]) shoot(f, A + q, 300, 6, 8, '#ff3d5a'); f.cd = 2.6 / hard; tone(500, 200, .1, 'square', .04); } return;
+  }
+  const range = (f.k === 'tank' ? 360 : 250) + me.R, hold = d < range * .8; f.ta = A;
+  if (!hold || f.nx !== undefined) {
+    if (f.nx === undefined) { let b = 1e9, c = null; for (const [i, j] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const I = f.i + i, J = f.j + j; if (I < 0 || J < 0 || I > N || J > N) continue; const q = Math.hypot(I * B - me.x, J * B - me.y) + rnd(0, 120); if (q < b) { b = q; c = [I, J]; } } f.i = c[0]; f.j = c[1]; f.nx = c[0] * B; f.ny = c[1] * B; }
+    const q = Math.hypot(f.nx - f.x, f.ny - f.y), v = (f.k === 'tank' ? 105 : 190) * dt; f.a = Math.atan2(f.ny - f.y, f.nx - f.x);
+    if (hold) f.wait = 1; else if (q <= v) { f.x = f.nx; f.y = f.ny; f.nx = undefined; } else { f.x += Math.cos(f.a) * v; f.y += Math.sin(f.a) * v; }
+  }
+  if (f.cd <= 0 && d < range) { if (f.k === 'tank') { shoot(f, A, 270 + me.R, 11, 11, '#ffd02e'); f.cd = 2.3 / hard; crunch(900, .2, .14); } else { shoot(f, A + rnd(-.1, .1), 290, 4, 6, '#8fe3ff'); f.cd = 1.1 / hard; tone(700, 300, .06, 'square', .025); } }
+}
+function summon() {
+  const a = Math.atan2(WORLD / 2 - me.y, WORLD / 2 - me.x), q = Math.max(W, H) / cam.s / 2 + 120, hp = 380 + save.city * 90;
+  boss = { x: clamp(me.x + Math.cos(a) * q, 100, WORLD - 100), y: clamp(me.y + Math.sin(a) * q, 100, WORLD - 100), r: 88, a: a + Math.PI, hp, max: hp, mode: 'walk', T: 2.5, step: 0, n: 0, hit: 0 };
+  shout('Mega Mech!', 'Dodge the charge, then bite it'); tone(60, 50, 1.2, 'sawtooth', .2); shake = 1.2;
+}
+function robot(dt) {
+  const b = boss, d = dist(b, me), A = Math.atan2(me.y - b.y, me.x - b.x), hard = 1 + save.city * .07; b.T -= dt; b.hit -= dt; b.step += dt * 5;
+  if (b.mode === 'walk') {
+    b.a += Math.atan2(Math.sin(A - b.a), Math.cos(A - b.a)) * dt * 3; if (d > 230) { b.x += Math.cos(A) * 125 * hard * dt; b.y += Math.sin(A) * 125 * hard * dt; }
+    if (b.T <= 0) { if (b.n++ % 2) { b.mode = 'aim'; b.T = .95; b.ca = A; tone(300, 900, .8, 'square', .05); } else { for (let i = 0; i < 6 + save.city; i++) bombs.push({ x: i ? me.x + rnd(-330, 330) : me.x + me.vx * .6, y: i ? me.y + rnd(-330, 330) : me.y + me.vy * .6, T: 1.1 + i * .09, M: 1.1 + i * .09, r: 88 }); b.T = 2.6; tone(800, 200, .4, 'square', .06); } }
+  } else if (b.mode === 'aim') { b.a = b.ca; if (b.T > .3) b.ca = A; if (b.T <= 0) { b.mode = 'charge'; b.T = .85; crunch(1000, .5, .25); } }
+  else if (b.mode === 'charge') { b.x += Math.cos(b.ca) * 900 * dt; b.y += Math.sin(b.ca) * 900 * dt; shake = Math.max(shake, .5); if (d < b.r + me.R * .8 && !b.did) { b.did = 1; hurt(22, me.x, me.y); me.kn = .25; me.ka = A; } if (b.T <= 0 || b.x < 60 || b.y < 60 || b.x > WORLD - 60 || b.y > WORLD - 60) { b.mode = 'stun'; b.T = 2.8; b.did = 0; shout('Bite it now!'); boom(b.x, b.y, 130, 0); } }
+  else if (b.T <= 0) { b.mode = 'walk'; b.T = 1.4; }
+  b.x = clamp(b.x, 50, WORLD - 50); b.y = clamp(b.y, 50, WORLD - 50);
+  if (d < b.r + me.R * .9) {
+    if (b.mode === 'stun') { if (b.hit <= 0) hitBoss(20); }
+    else if (b.mode === 'walk') { me.kn = .18; me.ka = A; hurt(7, me.x, me.y); }
+  }
+  for (const o of things) if (!o.gone && o.k === 'box' && Math.abs(o.x - b.x) < b.r + o.w - 20 && Math.abs(o.y - b.y) < b.r + o.d - 20) { o.gone = 1; decals.push({ x: o.x, y: o.y, w: o.w, d: o.d, s: o.seed }); bit(o.x, o.y, o.col, 8, 240, 12, 300); for (let i = 0; i < 4; i++) puff(o.x, o.y, 40); crunch(900, .4, .15); }
+}
+function hitBoss(d, soft) {
+  if (!boss) return; boss.hp -= d; boss.hit = soft ? .05 : .2; if (!soft) { me.chomp = 1; bit(boss.x, boss.y, '#ffd02e', 8, 260, 9, 260); shake = Math.min(1.2, shake + .35); freeze = .04; crunch(2500, .15, .25); note('-' + d, boss.x + rnd(-40, 40), boss.y - 90, 28, '#ffd02e'); }
+  if (boss.hp <= 0) { const b = boss; boss = null; for (let i = 0; i < 7; i++) boom(b.x + rnd(-90, 90), b.y + rnd(-90, 90), 150, 0); bit(b.x, b.y, '#8fa3bd', 40, 420, 20, 500); freeze = .25; me.score += 5000; me.won = 1; foes.forEach(f => { f.gone = 1; boom(f.x, f.y, 60, 0); }); finish(true); }
+}
+
+// ---------- moving ----------
+function auto() {   // plays the title screen
+  let b = null, bd = 1e9; for (const l of [things, cars]) for (const o of l) { if (o.gone || o.tier > me.tier) continue; const d = dist(o, me) - o.tier * o.tier * 9; if (d < bd) { bd = d; b = o; } }
+  if (boss) { const A = Math.atan2(boss.y - me.y, boss.x - me.x); if (boss.mode === 'stun' || me.fireT > 0) b = boss; else if (boss.mode === 'aim' || boss.mode === 'charge') return { x: -Math.sin(A), y: Math.cos(A) }; else if (dist(boss, me) < 330) return { x: -Math.cos(A), y: -Math.sin(A) }; }
+  if (me.heat >= 1 && (!boss || dist(boss, me) < 420)) burn(); if (!b) return { x: 0, y: 0 };
+  const a = Math.atan2(b.y - me.y, b.x - me.x) + (me.stuck > 0 ? 1.4 : 0); return { x: Math.cos(a), y: Math.sin(a) };
+}
+function steer() {
+  let x = (keys.ArrowRight || keys.d || 0) - (keys.ArrowLeft || keys.a || 0), y = (keys.ArrowDown || keys.s || 0) - (keys.ArrowUp || keys.w || 0);
+  if (stick) { x = (stick.x - stick.ox) / 40; y = (stick.y - stick.oy) / 40; } const m = Math.hypot(x, y); if (m > 1) { x /= m; y /= m; } return m < .15 ? { x: 0, y: 0 } : { x, y };
+}
+function step(dt) {
+  t += dt; shake = Math.max(0, shake - dt * 2.6); if (banner && (banner.l -= dt) <= 0) banner = null;
+  for (const b of bits) { b.x += b.vx * dt; b.y += b.vy * dt; b.z += b.vz * dt; if (!b.puff) { b.vz -= 700 * dt; if (b.z < 0) { b.z = 0; b.vz *= -.35; b.vx *= .6; b.vy *= .6; } } b.l -= dt; } bits = bits.filter(b => b.l > 0);
+  for (const n of notes) { n.l -= dt * 1.2; n.y -= dt * 50 / cam.s; } notes = notes.filter(n => n.l > 0);
+  for (const w of waves) { w.r += (w.max - w.r) * Math.min(1, dt * 9); w.l -= dt * 2; if (w.mine) for (const l of [things, cars, foes]) for (const o of l) if (!o.gone && o.tier <= me.tier && dist(o, w) < w.r + o.r * .5) eat(o, 1, .15); } waves = waves.filter(w => w.l > 0);
+  if (mode === 'over' && me.dead) return; runT += dt;
+  const m = me, I = mode === 'play' && m.human !== false ? steer() : auto(), want = SIZE[m.tier - 1] + (SIZE[m.tier] - SIZE[m.tier - 1]) * frac() * .55;
+  m.R += (want - m.R) * Math.min(1, dt * 7); m.hit -= dt; m.chomp = Math.max(0, m.chomp - dt * 5); if ((m.comboT -= dt) <= 0) m.combo = 0; m.stuck = (m.stuck || 0) - dt;
+  const sp = (165 + m.R * 1.75) * (1 + lv('spd') * .06) * (m.fireT > 0 ? 1.12 : 1), k = Math.min(1, dt * 11); m.vx += (I.x * sp - m.vx) * k; m.vy += (I.y * sp - m.vy) * k;
+  if (m.kn > 0) { m.kn -= dt; m.vx = Math.cos(m.ka) * 620; m.vy = Math.sin(m.ka) * 620; }
+  m.x = clamp(m.x + m.vx * dt, -40, WORLD + 40); m.y = clamp(m.y + m.vy * dt, -40, WORLD + 40); const v = Math.hypot(m.vx, m.vy); m.step += v * dt / m.R * 2.2;
+  if (v > 30) { const A = Math.atan2(m.vy, m.vx); m.a += Math.atan2(Math.sin(A - m.a), Math.cos(A - m.a)) * Math.min(1, dt * 13); if (m.tier > 3 && Math.random() < dt * 9) puff(m.x - Math.cos(m.a) * m.R, m.y - Math.sin(m.a) * m.R, m.R * .3); }
+  // bite
+  for (const o of things) {
+    if (o.gone) continue; const dx = m.x - o.x, dy = m.y - o.y;
+    if (o.k === 'box') {
+      const px = clamp(dx, -o.w, o.w), py = clamp(dy, -o.d, o.d), ex = dx - px, ey = dy - py, e = Math.hypot(ex, ey), R = m.R * .82; if (e > R) continue;
+      if (o.tier <= m.tier) eat(o); else { if (e > .1) { m.x += ex / e * (R - e); m.y += ey / e * (R - e); } else { m.x += Math.sign(dx || 1) * 4; } m.stuck = .25;
+        // keep pushing and it gives way in the end, so you can never be trapped
+        if (I.x || I.y) o.crack = (o.crack || 0) + dt; o.wob = .15; if (o.crack > .75 * (o.tier - m.tier)) { note('Smash!', o.x, o.y, 26, '#ff8fb8'); eat(o, 0, .3); }
+        else if (!(m.no > t)) { m.no = t + 1.6; note('Too big! Keep pushing', m.x, m.y - m.R * 1.8, 17); } }
+    } else if (Math.abs(dx) < m.R + o.r && dx * dx + dy * dy < (m.R + o.r * .8) ** 2) { if (o.tier <= m.tier) eat(o); else { const e = Math.hypot(dx, dy) || 1; m.x += dx / e * 3; m.y += dy / e * 3; m.stuck = .35; } }
+  }
+  for (const c of cars) {
+    if (c.gone) continue; const near = dist(c, m) < 260; c.p += c.d * c.sp * (near ? 2 : 1) * dt; if (c.p > WORLD + 40) c.p = -40; if (c.p < -40) c.p = WORLD + 40; c.x = c.v ? c.lane : c.p; c.y = c.v ? c.p : c.lane; c.a = c.v ? c.d * 1.571 : c.d > 0 ? 0 : 3.1416;
+    const e = dist(c, m); if (e < m.R + c.r * .85) { if (c.tier <= m.tier) eat(c); else { m.x += (m.x - c.x) / e * 6; m.y += (m.y - c.y) / e * 6; } }
+  }
+  for (const f of folk) {
+    if (f.z !== undefined) { f.vz -= 500 * dt; f.z += f.vz * dt; f.x += f.vx * dt; f.y += f.vy * dt; if (f.z < 0) f.gone = 1; continue; }
+    const d = dist(f, m); if (d < m.R + 6) { f.z = 1; f.vz = rnd(260, 380); f.vx = m.vx * .8 + rnd(-80, 80); f.vy = m.vy * .8 + rnd(-80, 80); m.score += 5; tone(rnd(700, 1100), 1500, .1, 'sine', .03); continue; }
+    if (d < 150 + m.R * 1.7) { const a = Math.atan2(f.y - m.y, f.x - m.x); f.vx = Math.cos(a) * 130; f.vy = Math.sin(a) * 130; } else if ((f.think -= dt) < 0) { f.think = rnd(1, 3); const a = pick([0, 1.57, 3.14, 4.71]); f.vx = Math.cos(a) * 28; f.vy = Math.sin(a) * 28; }
+    f.x = clamp(f.x + f.vx * dt, -50, WORLD + 50); f.y = clamp(f.y + f.vy * dt, -50, WORLD + 50);
+  }
+  if (mode === 'play') { if ((spawnT -= dt) < 0) { spawnT = boss ? 3.6 : Math.max(1, 3 - save.city * .15); if (!boss || foes.length < 3) enlist(); } }
+  for (const f of foes) { if (f.gone) continue; drive(f, dt); if (f.k !== 'heli' && dist(f, m) < m.R + f.r * .8) { if (f.tier <= m.tier) eat(f); } if (dist(f, m) > 1900) f.gone = 1; }
+  for (const s of shots) { s.x += s.vx * dt; s.y += s.vy * dt; s.l -= dt; if (dist(s, m) < m.R * .75 + s.r) { s.l = 0; hurt(s.d, s.x, s.y); } } shots = shots.filter(s => s.l > 0);
+  for (const b of bombs) if ((b.T -= dt) <= 0) boom(b.x, b.y, b.r, 13); bombs = bombs.filter(b => b.T > 0);
+  if (boss) robot(dt);
+  // fire breath
+  if (m.fireT > 0) {
+    m.fireT -= dt; const L = m.R * 5.4 + 60, hx = m.x + Math.cos(m.a) * m.R, hy = m.y + Math.sin(m.a) * m.R; shake = Math.max(shake, .3); if (Math.random() < dt * 22) crunch(1400, .22, .1);
+    for (let i = 0; i < 3 && bits.length < 300; i++) { const a = m.a + rnd(-.27, .27), s = L * rnd(1.5, 2.2); bits.push({ x: hx, y: hy, z: m.R * .5, vx: Math.cos(a) * s + m.vx, vy: Math.sin(a) * s + m.vy, vz: 0, l: .48, r: m.R * rnd(.2, .38), fire: 1, puff: 1 }); }
+    const hot = o => { const dx = o.x - hx, dy = o.y - hy, d = Math.hypot(dx, dy); if (d > L + o.r) return false; const q = Math.atan2(dy, dx) - m.a; return Math.abs(Math.atan2(Math.sin(q), Math.cos(q))) < .36 + o.r / Math.max(d, 1) * .7; };
+    for (const l of [things, cars]) for (const o of l) if (!o.gone && o.tier <= m.tier + 1 && hot(o)) eat(o, 1, .6);
+    for (const f of foes) if (!f.gone && hot(f)) { eat(f, 1); boom(f.x, f.y, 70, 0); }
+    shots = shots.filter(s => !hot({ ...s, r: 5 })); if (boss && hot(boss)) hitBoss(58 * dt, 1);
+  }
+  things = things.filter(o => !o.gone); cars = cars.filter(o => !o.gone); foes = foes.filter(o => !o.gone); folk = folk.filter(o => !o.gone);
+  if (mode === 'demo' && (runT > 40 || m.xp > 5400)) build();
+}
+
+// ---------- drawing ----------
+const ell = (x, y, a, b, c, r = 0) => { g.fillStyle = c; g.beginPath(); g.ellipse(x, y, a, b, r, 0, 7); g.fill(); };
+const rr = (x, y, w, h, r, c) => { g.fillStyle = c; g.beginPath(); g.roundRect(x, y, w, h, r); g.fill(); };
+function shade(c, k) { const n = parseInt(c.length === 4 ? c.slice(1).replace(/./g, '$&$&') : c.slice(1), 16); return 'rgb(' + [n >> 16, n >> 8 & 255, n & 255].map(v => Math.round(v * k)) + ')'; }
+const memo = {}, sh = (c, k) => memo[c + k] || (memo[c + k] = shade(c, k));
+let ox = 0, oy = 0; const CAMH = 760;
+const PX = (x, h) => ox + (x - cam.x) * S * (1 + h / CAMH), PY = (y, h) => oy + (y - cam.y) * S * (1 + h / CAMH);
+function quad(a, b, c, d, col) { g.fillStyle = col; g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.lineTo(c[0], c[1]); g.lineTo(d[0], d[1]); g.fill(); }
+function wall(x1, y1, x2, y2, h, col, win, rows, cols) {
+  const p = (u, z) => [PX(x1 + (x2 - x1) * u, z), PY(y1 + (y2 - y1) * u, z)]; quad(p(0, 0), p(1, 0), p(1, h), p(0, h), col); if (!rows) return;
+  g.fillStyle = win; g.beginPath(); for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) { const z1 = h * (r + .3) / rows, z2 = h * (r + .78) / rows, u1 = (c + .22) / cols, u2 = (c + .78) / cols, A = p(u1, z1), b = p(u2, z1), C = p(u2, z2), d = p(u1, z2); g.moveTo(A[0], A[1]); g.lineTo(b[0], b[1]); g.lineTo(C[0], C[1]); g.lineTo(d[0], d[1]); } g.fill();
+}
+function prism(x, y, w, d, h, col, rows, cols, win = '#3b3763') {
+  if (cam.x < x - w) wall(x - w, y - d, x - w, y + d, h, sh(col, .72), win, rows, cols); if (cam.x > x + w) wall(x + w, y - d, x + w, y + d, h, sh(col, .8), win, rows, cols);
+  if (cam.y < y - d) wall(x - w, y - d, x + w, y - d, h, sh(col, .62), win, rows, cols); if (cam.y > y + d) wall(x - w, y + d, x + w, y + d, h, sh(col, .9), win, rows, cols);
+}
+const flat = (x, y, w, d, h, c) => quad([PX(x - w, h), PY(y - d, h)], [PX(x + w, h), PY(y - d, h)], [PX(x + w, h), PY(y + d, h)], [PX(x - w, h), PY(y + d, h)], c);
+function building(o) {
+  if (o.wob > 0) { o.wob -= .016; if (!calm) o = { ...o, x: o.x + Math.sin(t * 60) * 2.5 }; }
+  const can = o.tier <= me.tier;
+  if (o.kind === 'house') { prism(o.x, o.y, o.w, o.d, o.h, '#fff0d2', 1, 3); const z = o.h, r = o.h + 26, w = o.w + 5, d = o.d + 5, q = (x, y, h) => [PX(o.x + x, h), PY(o.y + y, h)]; const a = q(-w, 0, r), b = q(w, 0, r); quad(q(-w, -d, z), q(w, -d, z), b, a, sh(o.roof, .82)); quad(q(-w, d, z), q(w, d, z), b, a, o.roof); prism(o.x + w * .5, o.y - d * .4, 6, 6, r + 6, '#b5654a'); flat(o.x + w * .5, o.y - d * .4, 6, 6, r + 6, '#e08a6b'); }
+  else {
+    const T = o.kind === 'tower'; prism(o.x, o.y, o.w, o.d, o.h, o.col, T ? 7 : 3, T ? 4 : 3, o.seed < .4 ? '#ffe9a3' : '#3b3763'); flat(o.x, o.y, o.w, o.d, o.h, sh(o.col, 1)); flat(o.x, o.y, o.w - 7, o.d - 7, o.h, sh(o.col, .86));
+    if (T) { prism(o.x, o.y, o.w * .55, o.d * .55, o.h + 34, o.col, 1, 3); flat(o.x, o.y, o.w * .55, o.d * .55, o.h + 34, o.roof); g.strokeStyle = '#ff3d5a'; g.lineWidth = 3; g.beginPath(); g.moveTo(PX(o.x, o.h + 34), PY(o.y, o.h + 34)); g.lineTo(PX(o.x, o.h + 85), PY(o.y, o.h + 85)); g.stroke(); }
+    else { prism(o.x + 16, o.y - 14, 13, 13, o.h + 12, '#cfd6e0'); flat(o.x + 16, o.y - 14, 13, 13, o.h + 12, '#f1f4f8'); if (o.seed > .5) { const x = PX(o.x - 16, o.h), y = PY(o.y + 14, o.h), k = S * 1.1; ell(x, y, 15 * k, 15 * k, '#f58fb8'); ell(x, y, 6 * k, 6 * k, sh(o.col, .86)); } }
+  }
+  if (can && me.tier === o.tier && mode === 'play') { g.strokeStyle = 'rgba(255,255,255,.75)'; g.lineWidth = 2.5; g.strokeRect(PX(o.x - o.w, o.h), PY(o.y - o.d, o.h), PX(o.x + o.w, o.h) - PX(o.x - o.w, o.h), PY(o.y + o.d, o.h) - PY(o.y - o.d, o.h)); }
+}
+function vehicle(c, kind) {
+  g.save(); g.translate(c.x, c.y); g.rotate(c.a); const L = c.len || c.r, w = c.wid || c.r * .62, z = t * 9 % 2 < 1;
+  rr(-L + 4, -w + 6, L * 2, w * 2, 6, 'rgba(30,10,50,.3)');
+  if (kind === 'tank') { rr(-L, -w - 5, L * 2, w * 2 + 10, 6, '#3f4a3a'); rr(-L + 3, -w + 1, L * 2 - 6, w * 2 - 2, 5, '#7d9a55'); g.rotate(c.ta - c.a); rr(0, -4, L + 14, 8, 3, '#3f4a3a'); ell(0, 0, 13, 13, '#97b56a'); ell(0, 0, 6, 6, '#5d7440'); }
+  else { const col = kind === 'cop' ? '#fff' : c.col; rr(-L, -w, L * 2, w * 2, 7, col); rr(-L * .62, -w + 2.5, L * 1.15, w * 2 - 5, 4, '#33305a'); rr(-L * .42, -w + 2, L * .72, w * 2 - 4, 4, kind === 'cop' ? '#33305a' : sh(col, 1)); ell(L - 3, -w + 4, 2.5, 3, '#fff6b0'); ell(L - 3, w - 4, 2.5, 3, '#fff6b0'); if (kind === 'cop') { rr(-4, -w + 2, 7, w - 2, 2, z ? '#ff3d5a' : '#7a1f35'); rr(-4, 0, 7, w - 2, 2, z ? '#1f3f7a' : '#4fa8ff'); } }
+  g.restore();
+}
+function small(o) {
+  g.save(); g.translate(o.x, o.y);
+  if (o.k === 'donut') { ell(2, 3, 9, 8, 'rgba(30,10,50,.25)'); ell(0, 0, 9, 9, '#e0a35c'); ell(0, 0, 8, 8, '#f58fb8'); ell(0, 0, 3, 3, '#e8dcc8'); for (let i = 0; i < 5; i++) ell(Math.cos(o.rot + i * 1.26) * 5.4, Math.sin(o.rot + i * 1.26) * 5.4, 1.1, 1.1, i % 2 ? '#fff' : '#ffd02e'); }
+  else if (o.k === 'cone') { rr(-7, -7, 14, 14, 2, '#d95a10'); ell(0, 0, 5.5, 5.5, '#ff7a1f'); ell(0, 0, 3.8, 3.8, '#fff'); ell(0, 0, 2, 2, '#ff7a1f'); }
+  else if (o.k === 'hydrant') { ell(2, 3, 7, 7, 'rgba(30,10,50,.25)'); rr(-9, -3, 18, 6, 2, '#b81f3b'); ell(0, 0, 6.5, 6.5, '#ff3d5a'); ell(0, 0, 3, 3, '#ff9aa8'); }
+  else if (o.k === 'bench') { g.rotate(o.rot > 3 ? 1.571 : 0); rr(-13, -5, 28, 14, 2, 'rgba(30,10,50,.25)'); for (const y of [-7, -2, 3]) rr(-14, y, 28, 4, 1.5, '#c98d52'); }
+  else { ell(3, 5, 14, 13, 'rgba(30,10,50,.25)'); ell(0, 0, 14, 13, '#3f9447'); ell(-3, -4, 8, 7, '#62bd57'); }
+  g.restore();
+}
+function dino() {
+  const m = me, r = m.R, w = Math.sin(m.step), col = m.hit > .12 ? '#fff' : '#16b87a', dk = '#0c8a5a', b = 1 + Math.abs(w) * .03;
+  g.save(); g.translate(m.x, m.y); ell(r * .12, r * .2, r * 1.15, r * .95, 'rgba(30,10,50,.3)'); g.rotate(m.a); g.scale(r * b, r * b); if (m.dead) { g.rotate(3.1); }
+  for (const s of [-1, 1]) { ell(-.15 + w * s * .38, s * .66, .34, .25, dk); for (const q of [-.12, .02, .16]) ell(.16 + w * s * .38, s * .66 + q, .07, .055, '#fff6e3'); }
+  for (let i = 6; i > 0; i--) { const q = i / 6; ell(-.55 - q * 1.15, Math.sin(m.step * .7 - q * 2.2) * .3 * q, .46 * (1 - q * .72), .42 * (1 - q * .72), i % 2 ? dk : col); }
+  ell(-.12, 0, .82, .7, col); ell(-.05, 0, .5, .42, '#2fd793');
+  for (let i = 0; i < 5; i++) { const x = .18 - i * .3, y = i > 2 ? Math.sin(m.step * .7 - (i - 2) * .5) * .06 : 0; g.fillStyle = '#ffd02e'; g.beginPath(); g.moveTo(x + .16, y); g.lineTo(x - .1, y - .15); g.lineTo(x - .17, y); g.lineTo(x - .1, y + .15); g.fill(); }
+  for (const s of [-1, 1]) ell(.42, s * .6, .2, .12, dk, s * .5);
+  const c = m.fireT > 0 ? 1 : m.chomp, gape = c * .24; ell(.98, 0, .4, .3 + gape, '#b81f3b'); if (m.fireT > 0) ell(1.15, 0, .26, .26, '#ffd02e');
+  for (const s of [-1, 1]) { ell(1.02, s * (.17 + gape), .42, .2, col, -s * gape * .9); for (const x of [.95, 1.12, 1.28]) ell(x, s * (.05 + gape * .8), .045, .05, '#fff'); }
+  ell(.6, 0, .54, .56, col); ell(.55, 0, .32, .34, '#2fd793');
+  for (const s of [-1, 1]) { ell(.74, s * .34, .19, .19, '#fff'); if (m.dead) { g.strokeStyle = '#2b1747'; g.lineWidth = .06; g.beginPath(); g.moveTo(.64, s * .34 - .1); g.lineTo(.84, s * .34 + .1); g.moveTo(.84, s * .34 - .1); g.lineTo(.64, s * .34 + .1); g.stroke(); } else { ell(.8, s * .33, .1, .1, '#2b1747'); ell(.83, s * .33 - .04, .035, .035, '#fff'); } ell(1.3, s * (.1 + gape), .035, .03, dk); }
+  g.restore();
+}
+function mech() {
+  const b = boss, w = Math.sin(b.step), st = b.mode === 'stun', col = b.hit > 0 ? '#fff' : '#7e93b5';
+  if (b.mode === 'aim') { g.save(); g.translate(b.x, b.y); g.rotate(b.ca); g.fillStyle = 'rgba(255,61,90,' + (.25 + .2 * Math.sin(t * 30)) + ')'; g.fillRect(0, -b.r, 820, b.r * 2); g.restore(); }
+  g.save(); g.translate(b.x, b.y); ell(16, 22, b.r * 1.25, b.r * 1.1, 'rgba(30,10,50,.35)'); g.rotate(b.a); if (st) g.rotate(Math.sin(t * 20) * .05);
+  for (const s of [-1, 1]) { rr(-42 + w * s * 24, s * 58 - 25, 84, 50, 12, '#38415e'); rr(-32 + w * s * 24, s * 58 - 15, 64, 30, 8, '#55618a'); }
+  for (const s of [-1, 1]) { rr(-6, s * 88 - 17, 88, 34, 12, '#ff8a1f'); g.fillStyle = '#d9dfea'; g.beginPath(); g.moveTo(80, s * 88 - 19); g.lineTo(122, s * 88); g.lineTo(80, s * 88 + 19); g.fill(); }
+  rr(-66, -72, 132, 144, 26, col); rr(-52, -58, 104, 116, 18, '#a9bad6'); for (let i = 0; i < 4; i++) { g.fillStyle = i % 2 ? '#2b1747' : '#ffd02e'; g.fillRect(-52, -58 + i * 29, 17, 29); }
+  for (const s of [-1, 1]) { rr(-34, s * 50 - 15, 52, 30, 6, '#38415e'); for (const x of [-22, -6, 10]) ell(x, s * 50, 6, 6, '#ff3d5a'); }
+  rr(12, -30, 58, 60, 16, '#38415e'); rr(34, -21, 28, 42, 10, st ? '#55618a' : '#ff3d5a'); if (!st) ell(50, Math.sin(t * 3) * 9, 7, 7, '#fff'); g.restore();
+  if (st) for (let i = 0; i < 4; i++) { const a = t * 4 + i * 1.571; ell(b.x + Math.cos(a) * 66, b.y - 20 + Math.sin(a) * 26, 9, 9, '#ffd02e'); }
+}
+function heli(f) {
+  const x = PX(f.x, f.h), y = PY(f.y, f.h), k = S * 1.25; ell(PX(f.x, 0), PY(f.y, 0), 26 * S, 18 * S, 'rgba(30,10,50,.25)'); g.save(); g.translate(x, y); g.scale(k, k); g.rotate(f.a);
+  rr(-46, -4, 34, 8, 3, '#55618a'); rr(-50, -11, 8, 22, 3, '#ff3d5a'); ell(0, 0, 24, 15, '#6f7fa6'); ell(11, 0, 11, 10, '#bfe9ff'); for (const s of [-1, 1]) rr(-9, s * 17 - 4, 24, 8, 3, '#38415e'); g.rotate(t * 24); g.fillStyle = 'rgba(43,23,71,.55)'; g.fillRect(-42, -3, 84, 6); g.fillRect(-3, -42, 6, 84); g.restore();
+}
+function draw() {
+  S = cam.s; const j = calm ? 0 : shake * 11; ox = W / 2 + rnd(-j, j); oy = H * (mode === 'demo' ? .43 : .5) + rnd(-j, j);
+  g.setTransform(D, 0, 0, D, 0, 0); g.fillStyle = look.sea; g.fillRect(0, 0, W, H);
+  const world = () => g.setTransform(D * S, 0, 0, D * S, D * (ox - cam.x * S), D * (oy - cam.y * S)), vw = W / S / 2, vh = H / S * .6, see = (o, r) => Math.abs(o.x - cam.x) < vw + r && Math.abs(o.y - cam.y) < vh + r;
+  world(); rr(-95, -95, WORLD + 190, WORLD + 190, 60, '#f3dca6'); rr(-62, -62, WORLD + 124, WORLD + 124, 40, look.road);
+  g.strokeStyle = look.line; g.lineWidth = 4; g.setLineDash([24, 24]); g.beginPath(); for (let i = 0; i <= N; i++) { g.moveTo(i * B, 0); g.lineTo(i * B, WORLD); g.moveTo(0, i * B); g.lineTo(WORLD, i * B); } g.stroke(); g.setLineDash([]);
+  for (const b of blocks) if (see(b, 160)) { rr(b.x - 152, b.y - 152, 304, 304, 20, look.walk); if (b.type === 'park' || b.type === 'house') rr(b.x - 124, b.y - 124, 248, 248, 14, look.lawn); else rr(b.x - 124, b.y - 124, 248, 248, 10, sh(look.walk, .9)); if (b.type === 'park') { ell(b.x + 40, b.y - 35, 56, 40, look.walk); ell(b.x + 40, b.y - 35, 48, 33, '#58c3e6'); } }
+  for (const d of decals) if (see(d, 60)) { rr(d.x - d.w, d.y - d.d, d.w * 2, d.d * 2, 10, 'rgba(50,30,60,.55)'); for (let i = 0; i < 6; i++) { const a = d.s * 50 + i * 2.4, q = (.2 + (i * .37 + d.s) % 1 * .7); rr(d.x + Math.cos(a) * d.w * q - 8, d.y + Math.sin(a) * d.d * q - 7, 17, 13, 3, i % 2 ? '#cfc3b8' : '#a8989f'); } }
+  for (const b of bombs) { const k = 1 - b.T / b.M; ell(b.x, b.y, b.r, b.r, 'rgba(255,61,90,.25)'); ell(b.x, b.y, b.r * k, b.r * k, 'rgba(255,61,90,.45)'); g.strokeStyle = '#ff3d5a'; g.lineWidth = 6; g.beginPath(); g.arc(b.x, b.y, b.r, 0, 7); g.stroke(); }
+  for (const o of things) if (o.k !== 'box' && o.k !== 'tree' && see(o, 20)) small(o);
+  for (const f of folk) if (see(f, 20) && !(f.z > 0)) { ell(f.x + 2, f.y + 3, 6, 5, 'rgba(30,10,50,.25)'); const a = Math.sin(t * 16 + f.x) * 3; ell(f.x - 6, f.y + a, 2.4, 2.4, '#f2c39b'); ell(f.x + 6, f.y - a, 2.4, 2.4, '#f2c39b'); ell(f.x, f.y, 6, 5, f.col); ell(f.x, f.y, 3.6, 3.6, '#5a3524'); }
+  for (const c of cars) if (see(c, 40)) vehicle(c); for (const f of foes) if (f.k !== 'heli' && see(f, 40)) vehicle(f, f.k);
+  if (boss && boss.mode !== 'stun') mech(); dino(); if (boss && boss.mode === 'stun') mech();
+  for (const w of waves) { g.strokeStyle = w.mine ? 'rgba(255,208,46,' + w.l + ')' : 'rgba(255,138,31,' + w.l + ')'; g.lineWidth = 14 * w.l / S; g.beginPath(); g.arc(w.x, w.y, w.r, 0, 7); g.stroke(); }
+  for (const s of shots) { ell(s.x, s.y, s.r + 3, s.r + 3, '#2b1747'); ell(s.x, s.y, s.r, s.r, s.col); ell(s.x - 2, s.y - 2, s.r * .4, s.r * .4, '#fff'); }
+  g.setTransform(D, 0, 0, D, 0, 0);
+  const tall = things.filter(o => (o.k === 'box' || o.k === 'tree') && see(o, 110)); for (const o of tall) o.q = (o.x - cam.x) ** 2 + (o.y - cam.y) ** 2; tall.sort((a, b) => b.q - a.q);
+  for (const o of tall) if (o.k === 'box') building(o); else { const x = PX(o.x, o.h), y = PY(o.y, o.h), r = o.top * S * 1.05; ell(PX(o.x, 0) + 4 * S, PY(o.y, 0) + 6 * S, r * .9, r * .8, 'rgba(30,10,50,.22)'); g.strokeStyle = '#8a5a3a'; g.lineWidth = 7 * S; g.beginPath(); g.moveTo(PX(o.x, 0), PY(o.y, 0)); g.lineTo(x, y); g.stroke(); ell(x, y, r, r, '#3f9447'); ell(x - r * .2, y - r * .22, r * .68, r * .66, '#58b352'); ell(x - r * .32, y - r * .36, r * .3, r * .28, '#86d572'); }
+  for (const f of folk) if (f.z > 0 && see(f, 20)) { const x = PX(f.x, f.z * 2), y = PY(f.y, f.z * 2), k = S * (1 + f.z / 200); g.save(); g.translate(x, y); g.rotate(t * 9); ell(0, 0, 7 * k, 5 * k, f.col); ell(0, 0, 4 * k, 4 * k, '#5a3524'); g.restore(); }
+  for (const f of foes) if (f.k === 'heli' && see(f, 120)) heli(f);
+  for (const b of bits) if (see(b, 60)) { const x = PX(b.x, b.z), y = PY(b.y, b.z); if (b.fire) { const k = b.l / .48; ell(x, y, b.r * S * (1.9 - k), b.r * S * (1.9 - k), k > .7 ? '#fff3a8' : k > .45 ? '#ffd02e' : k > .2 ? '#ff7a1f' : 'rgba(184,31,59,.6)'); } else if (b.puff) ell(x, y, b.r * S * (1.5 - b.l * .7), b.r * S * (1.5 - b.l * .7), b.col + Math.min(.6, b.l) + ')'); else { g.save(); g.translate(x, y); g.rotate(b.a + b.l * 6); const r = b.r * S; g.globalAlpha = Math.min(1, b.l * 4); g.fillStyle = b.col; g.fillRect(-r, -r * .7, r * 2, r * 1.4); g.restore(); } }
+  g.textAlign = 'center'; g.lineJoin = 'round'; const text = (s, x, y, size, c) => { g.font = size + 'px "Bowlby One",Impact,sans-serif'; g.lineWidth = size * .28; g.strokeStyle = '#2b1747'; g.strokeText(s, x, y); g.fillStyle = c; g.fillText(s, x, y); };
+  for (const n of notes) { g.globalAlpha = Math.min(1, n.l * 2); text(n.s, clamp(PX(n.x, 0), 60, W - 60), Math.max(130, PY(n.y, 0)), n.size, n.col); } g.globalAlpha = 1;
+  if (mode === 'play' && me.combo > 4) text('x' + (1 + Math.min(me.combo, 50) / 50).toFixed(1), 46, H - 40, 24 + me.chomp * 7, '#ff8fb8');
+  if (banner && mode === 'play') { const k = clamp((1.8 - banner.l) * 7, 0, 1), z = Math.min(W * .13, 66) * (calm ? 1 : 1.5 - k * .5); g.globalAlpha = Math.min(1, banner.l * 3) * k; text(banner.s, W / 2, H * .25, z, '#ffd02e'); if (banner.sub) text(banner.sub, W / 2, H * .25 + 34, Math.min(17, W / 23), '#fff'); g.globalAlpha = 1; }
+  if (boss && mode === 'play' && !see(boss, -30)) { const a = Math.atan2(boss.y - cam.y, boss.x - cam.x), q = Math.min(W, H) * .4; g.save(); g.translate(W / 2 + Math.cos(a) * q, H / 2 + Math.sin(a) * q); g.rotate(a); g.fillStyle = '#ff3d5a'; g.strokeStyle = '#2b1747'; g.lineWidth = 5; g.beginPath(); g.moveTo(22, 0); g.lineTo(-12, -17); g.lineTo(-12, 17); g.closePath(); g.stroke(); g.fill(); g.restore(); }
+  if (stick && mode === 'play') { const m = Math.hypot(stick.x - stick.ox, stick.y - stick.oy), q = Math.min(1, 40 / (m || 1)); ell(stick.ox, stick.oy, 48, 48, 'rgba(43,23,71,.3)'); ell(stick.ox + (stick.x - stick.ox) * q, stick.oy + (stick.y - stick.oy) * q, 22, 22, 'rgba(255,246,227,.9)'); }
+}
+function hud() {
+  const m = me; $('gb').style.width = (boss || m.xp >= NEED[6] ? 100 : 7 + frac() * 93) + '%'; $('gt').textContent = boss ? 'Beat the robot' : 'Next: ' + NEXT[m.tier - 1];
+  $('lb').style.width = m.hp / m.max * 100 + '%'; $('lb').style.background = m.hp < m.max * .35 ? '#ff3d5a' : '#3ddc84'; $('info').textContent = m.score.toLocaleString('en-US');
+  $('boss').hidden = !boss; if (boss) $('bb').style.width = boss.hp / boss.max * 100 + '%';
+  const f = m.fireT > 0 ? m.fireT / (FIRE_TIME + lv('fire') * .45) : m.heat; $('fire').firstChild.style.height = f * 100 + '%'; $('fire').className = 'f' + (m.heat >= 1 && m.fireT <= 0 ? ' on' : '');
+}
+
+// ---------- flow ----------
+function play() { audio(); mode = 'play'; stick = null; banner = null; build(); $('start').hidden = $('over').hidden = true; $('hud').hidden = false; document.activeElement?.blur(); shout('City ' + save.city, 'Eat everything!'); hud(); }
+function finish(won) {
+  const city = save.city, got = Math.round(me.score / 100) + (won ? 60 + city * 20 : 0), rec = me.score > save.best, sec = Math.round(runT); if (rec) save.best = me.score; save.coins += got; if (won) save.city++; keep();
+  tone(won ? 400 : 300, won ? 1200 : 60, .8, 'sawtooth', .14); stick = null;
+  setTimeout(() => {
+    if (mode !== 'play') return; mode = 'over'; $('hud').hidden = true; $('over').hidden = false; $('ot').textContent = won ? 'City eaten!' : 'Dino down';
+    $('res').innerHTML = [[me.score.toLocaleString('en-US'), rec ? 'New best!' : 'Score'], [me.top, 'Best combo'], [(sec / 60 | 0) + ':' + String(sec % 60).padStart(2, '0'), 'Time']].map(([a, b]) => `<span><b class="f">${a}</b>${b}</span>`).join('');
+    $('msg').textContent = won ? 'The robot is scrap. City ' + save.city + ' has a bigger army.' : 'You reached ' + NAMES[me.tier - 1].toLowerCase() + ' size and ate ' + me.eaten + ' things.'; $('again').textContent = won ? 'Next city' : 'Eat again'; shop('+' + got);
+  }, won ? 2400 : 1100);
+}
+const price = k => Math.round(40 * 1.6 ** lv(k));
+function shop(plus = '') {
+  $('bank').textContent = save.coins + ' coins' + (plus ? ' (' + plus + ')' : '');
+  $('shop').innerHTML = Object.entries(UP).map(([k, u]) => { const full = lv(k) >= u.max; return `<button data-k="${k}" ${full || save.coins < price(k) ? 'disabled' : ''}><b class="f">${u.n} ${lv(k) || ''}</b>${u.d}<br>${full ? 'Maxed out' : price(k) + ' coins'}</button>`; }).join('');
+}
+$('shop').onclick = e => { const k = e.target.closest('button')?.dataset.k; if (!k || save.coins < price(k) || lv(k) >= UP[k].max) return; save.coins -= price(k); save.up[k] = lv(k) + 1; keep(); shop(); };
+$('play').onclick = $('again').onclick = play;
+const showMute = () => $('mute').textContent = save.mute ? 'Sound is off' : 'Sound is on'; $('mute').onclick = () => { save.mute = save.mute ? 0 : 1; keep(); showMute(); }; showMute(); $('ver').textContent = 'Version ' + VERSION;
+$('fire').addEventListener('pointerdown', e => { e.preventDefault(); if (mode === 'play') burn(); });
+cv.addEventListener('pointerdown', e => { if (mode !== 'play' || stick) return; stick = { id: e.pointerId, ox: e.clientX, oy: e.clientY, x: e.clientX, y: e.clientY }; try { cv.setPointerCapture(e.pointerId); } catch {} });
+cv.addEventListener('pointermove', e => { if (!stick || e.pointerId !== stick.id) return; stick.x = e.clientX; stick.y = e.clientY; const dx = stick.x - stick.ox, dy = stick.y - stick.oy, m = Math.hypot(dx, dy); if (m > 58) { stick.ox += dx * (1 - 58 / m); stick.oy += dy * (1 - 58 / m); } });
+for (const x of ['pointerup', 'pointercancel', 'lostpointercapture']) cv.addEventListener(x, e => { if (stick && e.pointerId === stick.id) stick = null; });
+document.addEventListener('touchmove', e => { if (mode === 'play') e.preventDefault(); }, { passive: false });
+const key = (e, v) => { const k = e.key.length === 1 ? e.key.toLowerCase() : e.key; keys[k] = v; if (mode === 'play') { if (k.startsWith('Arrow') || k === ' ') e.preventDefault(); if (v && k === ' ') burn(); } };
+addEventListener('keydown', e => key(e, 1)); addEventListener('keyup', e => key(e, 0)); addEventListener('blur', () => { keys = {}; stick = null; });
+function size() { D = Math.min(devicePixelRatio || 1, 2); W = innerWidth || 360; H = innerHeight || 640; cv.width = W * D; cv.height = H * D; } addEventListener('resize', size);
+
+function loop(now) {
+  let dt = Math.min((now - last) / 1000, .05); last = now; if (freeze > 0 && !calm) { freeze -= dt; dt *= .08; }
+  if (dt > 0) { step(dt / 2); step(dt / 2); const k = Math.min(1, dt * 9); cam.x += (me.x + me.vx * .12 - cam.x) * k; cam.y += (me.y + me.vy * .12 - cam.y) * k; cam.s += (zoom() - cam.s) * Math.min(1, dt * 2.5); }
+  draw(); if (mode === 'play') hud(); music(); requestAnimationFrame(loop);
+}
+if (location.protocol === 'https:' && /\.(github\.io|netlify\.app)$/.test(location.hostname)) {
+  navigator.serviceWorker?.register('../sw.js').catch(() => {});
+  const check = async () => {
+    if (mode === 'play' || document.hidden) return;
+    try { const v = +(await (await fetch('./index.html', { cache: 'no-store' })).text()).match(/const VERSION = (\d+)/)[1]; if (v > VERSION && mode !== 'play' && sessionStorage.getItem('stompy-tried') !== v + '') { sessionStorage.setItem('stompy-tried', v); location.reload(); } } catch {}
+  };
+  check(); setInterval(check, 45000); document.addEventListener('visibilitychange', check);
+}
+size(); build();
+requestAnimationFrame(n => { last = n; loop(n); });
+}
+</script>
+</body>
+</html>

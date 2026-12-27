@@ -63,6 +63,7 @@ h1,h2{margin:0;text-align:center;color:#fff;font-size:clamp(54px,17vw,86px);line
 </style>
 <section class="panel" id="start">
   <h1>Last Nut Standing</h1>
+  <a class="f" href="stompy/" style="pointer-events:auto;align-self:center;display:flex;align-items:center;gap:12px;background:#2b1747;color:#ffd02e;text-decoration:none;border-radius:22px;padding:8px 22px 8px 8px;font-size:23px"><img src="stompy/icon-192.png" alt="" width="60" height="60" style="border-radius:16px">New game: Stompy</a>
   <div class="card">
     <p>Drag to run. You shoot by yourself, faster when you stand still. Smash crates for gear, watch out for crowned rivals, and stay out of the frost.</p>
     <div id="picks"></div>
@@ -78,7 +79,7 @@ h1,h2{margin:0;text-align:center;color:#fff;font-size:clamp(54px,17vw,86px);line
 </section>
 <script>
 {
-const VERSION = 2;          // raise this with every update; open copies of the app then refresh themselves
+const VERSION = 3;          // raise this with every update; open copies of the app then refresh themselves
 // ---- Easy things to tweak ----
 const BOTS = 15, WORLD = 2300, CRATES = 44;
 const STILL_BONUS = 1.45;   // your fire-rate boost while standing still
