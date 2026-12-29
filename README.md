@@ -2,6 +2,7 @@
 
 Phone games, live at https://yunuhkei.github.io/last-nut-standing-up/. Every push to `main` goes live by itself.
 
+- `catapult/`: Big Dumb Catapult, 3D castle smashing. `phys.js` is the physics, `levels.js` has every castle, `gl.js` draws it.
 - `jar/`: a tiny world in a jar. `sim.js` is the falling stuff, `folk.js` is the people, `index.html` is the jar and the shelf.
 - `bail/`: an arcade getaway game. Settings to tweak are at the top of the script in `index.html`.
 - `aisle13/`: a short first-person horror game. `gl.js` draws it, `story.js` holds the writing (spoilers), `index.html` is the game.
