@@ -9,12 +9,12 @@
   "theme_color": "#170f26",
   "icons": [
     {
-      "src": "doug/icon-192.png",
+      "src": "dale/icon-192.png",
       "sizes": "192x192",
       "type": "image/png"
     },
     {
-      "src": "doug/icon-512.png",
+      "src": "dale/icon-512.png",
       "sizes": "512x512",
       "type": "image/png"
     }

@@ -1,0 +1,2 @@
+{ "name": "Dale Will Be Fine", "short_name": "Dale", "description": "Dale is a terrible stuntman. Launch him through his own windshield.", "id": "./", "start_url": "./", "scope": "./", "display": "fullscreen", "background_color": "#ffd27a", "theme_color": "#ffd27a",
+  "icons": [ { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" }, { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }, { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" } ] }

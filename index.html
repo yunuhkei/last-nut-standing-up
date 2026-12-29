@@ -6,14 +6,14 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#170f26">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Arcade">
-<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="doug/icon-192.png"><link rel="apple-touch-icon" href="doug/icon-192.png">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="dale/icon-192.png"><link rel="apple-touch-icon" href="dale/icon-192.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,700;1,900&display=swap">
 <style>
 *{box-sizing:border-box}html,body{margin:0;min-height:100%}
 body{background:#170f26;color:#fff3df;font:700 20px/1.25 "Barlow Condensed","Arial Narrow",system-ui,sans-serif;display:flex;flex-direction:column;min-height:100vh;min-height:100dvh}
 a{color:inherit;text-decoration:none}a:focus-visible{outline:3px solid #fff;outline-offset:-3px}
 b{font-style:italic;font-weight:900;line-height:.9;display:block}
-.big{flex:1;min-height:380px;display:flex;flex-direction:column;justify-content:flex-end;padding:20px;background:linear-gradient(rgba(23,15,38,0) 45%,#170f26 96%),url(doug/hero.jpg) 50% 40%/cover}
+.big{flex:1;min-height:380px;display:flex;flex-direction:column;justify-content:flex-end;padding:20px;background:linear-gradient(rgba(23,15,38,0) 45%,#170f26 96%),url(dale/hero.jpg) 50% 38%/cover}
 .big b{font-size:clamp(62px,20vw,120px);text-shadow:0 5px 0 #ff4b1f;transform:rotate(-4deg);transform-origin:left;margin-bottom:14px}
 .big span{max-width:22em;font-size:22px}.big i{background:#ff4b1f;font-weight:900;font-size:32px;text-align:center;padding:16px;margin-top:16px;transform:skewX(-6deg);max-width:480px}
 nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:10px 20px 24px;max-width:520px;width:100%}
@@ -21,10 +21,10 @@ nav a{display:flex;align-items:center;gap:10px;background:#2c1f47;padding:8px;mi
 </style>
 </head>
 <body>
-<a class="big" href="doug/"><b>Sorry About Your City</b><span>You’re Doug. You hatched on Tuesday. By tonight you’re taller than downtown.</span><i>Stomp</i></a>
-<nav><a href="catapult/"><img src="catapult/icon-192.png" alt=""><b>Big Dumb Catapult</b></a><a href="jar/"><img src="jar/icon-192.png" alt=""><b>JAR</b></a><a href="bail/"><img src="bail/icon-192.png" alt=""><b>BAIL</b></a><a href="aisle13/"><img src="aisle13/icon-192.png" alt=""><b>AISLE 13</b></a><a href="lodestar/"><img src="lodestar/icon-192.png" alt=""><b>Lodestar</b></a><a href="leapjack/"><img src="leapjack/icon-192.png" alt=""><b>Leapjack</b></a><a href="stompy/"><img src="stompy/icon-192.png" alt=""><b>Stompy</b></a><a href="last-nut/"><img src="icon-192.png" alt=""><b>Last Nut Standing</b></a></nav>
+<a class="big" href="dale/"><b>Dale Will Be Fine</b><span>Dale is a terrible stuntman. Throw him through his own windshield.</span><i>Throw Dale</i></a>
+<nav><a href="doug/"><img src="doug/icon-192.png" alt=""><b>Sorry About Your City</b></a><a href="catapult/"><img src="catapult/icon-192.png" alt=""><b>Big Dumb Catapult</b></a><a href="jar/"><img src="jar/icon-192.png" alt=""><b>JAR</b></a><a href="bail/"><img src="bail/icon-192.png" alt=""><b>BAIL</b></a><a href="aisle13/"><img src="aisle13/icon-192.png" alt=""><b>AISLE 13</b></a><a href="lodestar/"><img src="lodestar/icon-192.png" alt=""><b>Lodestar</b></a><a href="leapjack/"><img src="leapjack/icon-192.png" alt=""><b>Leapjack</b></a><a href="stompy/"><img src="stompy/icon-192.png" alt=""><b>Stompy</b></a><a href="last-nut/"><img src="icon-192.png" alt=""><b>Last Nut Standing</b></a></nav>
 <script>
-const VERSION = 11; // menu version; also tells old copies of the app to refresh
+const VERSION = 12; // menu version; also tells old copies of the app to refresh
 if (location.protocol === 'https:') navigator.serviceWorker?.register('sw.js').catch(() => {});
 </script>
 </body>
