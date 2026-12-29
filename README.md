@@ -2,6 +2,7 @@
 
 Phone games, live at https://yunuhkei.github.io/last-nut-standing-up/. Every push to `main` goes live by itself.
 
+- `bail/`: an arcade getaway game. Settings to tweak are at the top of the script in `index.html`.
 - `aisle13/`: a short first-person horror game. `gl.js` draws it, `story.js` holds the writing (spoilers), `index.html` is the game.
 - `lodestar/`: a survival and building game across three planets, made for mouse and keyboard (touch works too). `world.js` holds blocks, textures, planets, light and meshes, `gl.js` draws it, `index.html` is the game.
 - `leapjack/`: a 3D stunt game. `engine.js` is the small WebGL2 engine, `index.html` is the game, with the settings to tweak at the top of its script.
