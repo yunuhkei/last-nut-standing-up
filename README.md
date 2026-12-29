@@ -2,6 +2,7 @@
 
 Phone games, live at https://yunuhkei.github.io/last-nut-standing-up/. Every push to `main` goes live by itself.
 
+- `jar/`: a tiny world in a jar. `sim.js` is the falling stuff, `folk.js` is the people, `index.html` is the jar and the shelf.
 - `bail/`: an arcade getaway game. Settings to tweak are at the top of the script in `index.html`.
 - `aisle13/`: a short first-person horror game. `gl.js` draws it, `story.js` holds the writing (spoilers), `index.html` is the game.
 - `lodestar/`: a survival and building game across three planets, made for mouse and keyboard (touch works too). `world.js` holds blocks, textures, planets, light and meshes, `gl.js` draws it, `index.html` is the game.
